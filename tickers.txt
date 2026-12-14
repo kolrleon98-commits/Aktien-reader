@@ -1,0 +1,5 @@
+# Eigene Werte zusätzlich zu den Indizes – Yahoo-Finance-Schreibweise, eine pro Zeile
+# Xetra: .DE · Amsterdam: .AS · Paris: .PA · Kopenhagen: .CO · Zürich: .SW · US: ohne Suffix
+ASML.AS
+NOVO-B.CO
+NESN.SW

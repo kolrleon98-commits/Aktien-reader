@@ -1,0 +1,17 @@
+[Unit]
+Description=Aktien-Radar (Kursalarme per Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=radar
+WorkingDirectory=/opt/aktien-radar
+EnvironmentFile=/opt/aktien-radar/.env
+Environment=TZ=Europe/Berlin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/aktien-radar/venv/bin/python /opt/aktien-radar/bot.py
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

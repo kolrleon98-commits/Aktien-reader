@@ -1,0 +1,50 @@
+name: Aktien-Radar
+
+on:
+  schedule:
+    # GitHub rechnet in UTC: 7–21 UTC = 8–22 Uhr Winterzeit (Sommerzeit: 9–23 Uhr)
+    - cron: "*/15 7-21 * * 1-5"   # Mo–Fr alle 15 Minuten prüfen
+    - cron: "0 21 * * 1-5"        # Lebenszeichen um 22 Uhr
+  workflow_dispatch:               # "Run workflow"-Knopf zum manuellen Testen
+
+permissions:
+  contents: write                  # damit der Bot sich merken kann, was er schon gemeldet hat
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Berlin
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -q -r requirements.txt
+
+      - name: Lebenszeichen
+        if: github.event.schedule == '0 21 * * 1-5'
+        run: python bot.py --heartbeat
+
+      - name: Kurse prüfen
+        if: github.event.schedule != '0 21 * * 1-5'
+        run: python bot.py --once
+
+      - name: Zustand speichern
+        if: always()
+        run: |
+          git config user.name "aktien-radar"
+          git config user.email "aktien-radar@users.noreply.github.com"
+          for f in state.json universe_cache.json last_heartbeat.txt; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet || (git commit -q -m "Radar-Zustand aktualisiert" && git push -q)

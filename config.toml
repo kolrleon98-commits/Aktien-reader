@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------
+# Aktien-Radar – Einstellungen
+# ---------------------------------------------------------------
+
+[universe]
+# Ganze Indizes beobachten: sp500, nasdaq100, dax, mdax, eurostoxx50
+# (Liste wird bei jedem Lauf von Wikipedia geholt, sonst aus dem Cache)
+indices = ["dax", "mdax", "sp500"]
+# Zusätzliche Einzelwerte, eine Zeile pro Yahoo-Ticker (z. B. SAP.DE, ASML.AS, NOVO-B.CO)
+ticker_file = "tickers.txt"
+# Werte, die du nie sehen willst
+exclude = []
+
+[signals]
+day_pct = 6.0           # Alarm ab ±6 % an einem Tag …
+sigma = 3.0             # … oder ab dem 3-Fachen der für die Aktie normalen Tagesschwankung
+week_pct = 12.0         # … oder ±12 % in 5 Handelstagen
+drawdown_pct = 35.0     # Zusatzhinweis bei Fall + mehr als 35 % unter dem 52-Wochen-Hoch
+min_price = 1.0         # Pennystocks ignorieren
+realert_step_pct = 3.0  # am selben Tag erneut melden, wenn sich die Bewegung um 3 Prozentpunkte verschärft
+max_alerts = 15         # höchstens so viele Werte pro Nachricht
+
+[benchmarks]
+# Vergleichsindex je Börsen-Suffix (für "vs. Markt")
+".DE" = "^GDAXI"
+".AS" = "^AEX"
+".PA" = "^FCHI"
+default = "^GSPC"
+
+[schedule]
+every_minutes = 15      # im Dauerbetrieb alle 15 Minuten prüfen
+hours = [8, 23]         # nur zwischen 8 und 23 Uhr (deutsche Zeit), Mo–Fr
+heartbeat_hour = 22     # täglich um 22 Uhr kurzes "läuft noch" – zum Abschalten Zeile löschen
+
+[notify.telegram]
+enabled = true
+# Token und Chat-ID stehen NICHT hier, sondern in der Datei .env
+# (TELEGRAM_TOKEN=... und TELEGRAM_CHAT_ID=...)
+
+[ai]
+# Optional: Claude sucht für die stärksten Bewegungen nach Nachrichten und ordnet ein,
+# ob es Gewinnwarnung/Fundamentales oder eher Stimmung ist. Braucht ANTHROPIC_API_KEY.
+enabled = false
+model = "claude-sonnet-5-5"
+web_search_tool = "web_search_20250305"
+max_per_run = 5
